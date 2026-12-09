@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home Balance Sheet - Mera Hisab Kitab</title>
+<meta name="description" content="Roz ka kharcha aur income ka hisab - phone mein hi save hota hai.">
+<meta name="theme-color" content="#0f9d6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hisab Kitab">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="icon.svg" alt="" class="brand-icon">
+    <div>
+      <h1>Home Balance Sheet</h1>
+      <p class="sub">Mera Hisab Kitab</p>
+    </div>
+  </div>
+  <button class="icon-btn" id="backupBtn" aria-label="Backup" title="Backup">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+  </button>
+</header>
+
+<main>
+  <!-- Month selector -->
+  <section class="month-nav" aria-label="Mahina chuno">
+    <button class="icon-btn" id="prevMonth" aria-label="Pichhla mahina">‹</button>
+    <button class="month-label" id="monthLabel">December 2026</button>
+    <input type="month" id="monthPicker" class="sr-only" aria-label="Mahina chuno">
+    <button class="icon-btn" id="nextMonth" aria-label="Agla mahina">›</button>
+  </section>
+
+  <!-- Balance card -->
+  <section class="card balance-card">
+    <div class="balance-top">
+      <span class="label">Kul Balance (sab time)</span>
+      <span class="big" id="allTimeBalance">₹0</span>
+    </div>
+    <div class="today-row">
+      <div>
+        <span class="label">Aaj ka kharcha</span>
+        <span class="val expense" id="todayExpense">₹0</span>
+      </div>
+      <div>
+        <span class="label">Aaj ki income</span>
+        <span class="val income" id="todayIncome">₹0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Month summary -->
+  <section class="card">
+    <h2 class="card-title"><span id="monthTitle">Is mahine</span> ka hisab</h2>
+    <div class="rows3">
+      <div class="r"><span class="label">Income</span><span class="val income" id="monthIncome">₹0</span></div>
+      <div class="r"><span class="label">Kharcha</span><span class="val expense" id="monthExpense">₹0</span></div>
+      <div class="r total"><span class="label">Bachat</span><span class="val" id="monthSavings">₹0</span></div>
+    </div>
+  </section>
+
+  <!-- Add buttons -->
+  <section class="add-row">
+    <button class="big-btn btn-expense" id="addExpenseBtn"><span class="plus">−</span> Kharcha jodo</button>
+    <button class="big-btn btn-income" id="addIncomeBtn"><span class="plus">+</span> Income jodo</button>
+  </section>
+
+  <!-- Charts -->
+  <section class="card">
+    <h2 class="card-title">Category-wise kharcha</h2>
+    <div class="chart-wrap donut-wrap">
+      <canvas id="donutChart" width="220" height="220" aria-label="Category-wise kharcha chart"></canvas>
+      <div class="donut-center" id="donutCenter"></div>
+    </div>
+    <ul class="legend" id="donutLegend"></ul>
+    <p class="empty" id="donutEmpty">Is mahine koi kharcha nahi hai.</p>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Roz ka kharcha</h2>
+    <div class="chart-wrap">
+      <canvas id="barChart" aria-label="Daily kharcha chart"></canvas>
+    </div>
+    <p class="empty" id="barEmpty">Is mahine koi kharcha nahi hai.</p>
+  </section>
+
+  <!-- Entries -->
+  <section class="card entries-card">
+    <div class="entries-head">
+      <h2 class="card-title">Entries</h2>
+      <span class="count" id="entryCount"></span>
+    </div>
+    <input type="search" id="searchBox" class="search" placeholder="Dhundo: category, note, amount...">
+    <div class="chips" id="typeFilter">
+      <button class="chip active" data-type="all">Sab</button>
+      <button class="chip" data-type="expense">Kharcha</button>
+      <button class="chip" data-type="income">Income</button>
+    </div>
+    <div id="entriesList"></div>
+    <p class="empty" id="entriesEmpty">Is mahine koi entry nahi hai.<br>Upar "Kharcha jodo" ya "Income jodo" dabao.</p>
+    <p class="hint">Kisi bhi entry pe tap karke edit ya delete kar sakte ho.</p>
+  </section>
+
+  <footer class="footer">
+    Data sirf aapke phone/browser mein save hota hai. Browser ka data clear karoge toh entries mit jayengi,
+    isliye time-time pe <button class="link" id="backupLink">Backup</button> le lo.
+  </footer>
+</main>
+
+<!-- Add / Edit sheet -->
+<div class="overlay" id="entryOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">Kharcha jodo</h2>
+      <button class="icon-btn" id="closeSheet" aria-label="Band karo">✕</button>
+    </div>
+
+    <div class="seg" id="typeSeg">
+      <button type="button" class="seg-btn expense" data-type="expense">Kharcha</button>
+      <button type="button" class="seg-btn income" data-type="income">Income</button>
+    </div>
+
+    <form id="entryForm" novalidate>
+      <label class="field">
+        <span>Amount (₹)</span>
+        <input type="text" inputmode="decimal" id="amountInput" placeholder="0" autocomplete="off">
+      </label>
+
+      <div class="field">
+        <span>Category</span>
+        <div class="cat-grid" id="catGrid"></div>
+      </div>
+
+      <div class="row2">
+        <label class="field">
+          <span>Date</span>
+          <input type="date" id="dateInput">
+        </label>
+        <label class="field">
+          <span>Note (optional)</span>
+          <input type="text" id="noteInput" placeholder="Jaise: doodh wale ko diya" maxlength="120">
+        </label>
+      </div>
+
+      <p class="error" id="formError" hidden></p>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn danger-outline" id="deleteBtn" hidden>Delete</button>
+        <button type="submit" class="btn primary" id="saveBtn">Save karo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Custom category dialog -->
+<div class="overlay center" id="catOverlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true">
+    <h3>Nayi category</h3>
+    <input type="text" id="newCatInput" placeholder="Category ka naam" maxlength="30">
+    <p class="error" id="catError" hidden></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="catCancel">Cancel</button>
+      <button type="button" class="btn primary" id="catSave">Jodo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Backup sheet -->
+<div class="overlay" id="backupOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 id="backupTitle">Backup</h2>
+      <button class="icon-btn" id="closeBackup" aria-label="Band karo">✕</button>
+    </div>
+    <div class="warn">⚠️ Dhyaan do: agar browser/phone ka data clear hua, toh saari entries mit jayengi. Isliye kabhi-kabhi backup download karke rakho (Drive ya WhatsApp pe bhej do).</div>
+    <p class="muted" id="backupStats"></p>
+    <button class="btn full" id="exportJsonBtn">📥 JSON backup download karo</button>
+    <button class="btn full" id="exportCsvBtn">📄 CSV (Excel) download karo</button>
+    <hr>
+    <p class="muted">Purana backup wapas laana hai? JSON file chuno:</p>
+    <button class="btn full" id="importBtn">📤 JSON se Import karo</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <button class="btn full install-btn" id="installBtn" hidden>📲 Phone ki Home screen pe add karo</button>
+    <p class="muted small" id="iosHint" hidden>iPhone pe: Safari mein Share (⬆️) dabao → "Add to Home Screen".</p>
+  </div>
+</div>
+
+<!-- Import choice dialog -->
+<div class="overlay center" id="importOverlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true">
+    <h3>Import kaise karein?</h3>
+    <p class="muted" id="importInfo"></p>
+    <div class="stack">
+      <button type="button" class="btn primary" id="importMerge">Merge karo (purani entries bhi rahengi)</button>
+      <button type="button" class="btn danger-outline" id="importReplace">Replace karo (abhi ki entries hat jayengi)</button>
+      <button type="button" class="btn" id="importCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
