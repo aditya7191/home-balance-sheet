@@ -1,0 +1,33 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8080
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": true
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Home Balance Sheet",
+        "supportEmail": "aditya7191@gmail.com",
+        "authorizedRedirectUris": [
+          "https://aditya7191.github.io",
+          "http://localhost"
+        ]
+      }
+    },
+    "authorizedDomains": [
+      "localhost",
+      "hbs-family-7191.firebaseapp.com",
+      "hbs-family-7191.web.app",
+      "aditya7191.github.io"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 /* Simple offline cache for Home Balance Sheet */
-var CACHE = 'hbs-cache-v1';
-var ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json',
+var CACHE = 'hbs-cache-v2';
+var ASSETS = ['./', './index.html', './style.css', './app.js', './firebase-bundle.js', './manifest.json',
   './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {

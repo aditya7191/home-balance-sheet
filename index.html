@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Home Balance Sheet - Mera Hisab Kitab</title>
-<meta name="description" content="Roz ka kharcha aur income ka hisab - phone mein hi save hota hai.">
+<meta name="description" content="Roz ka kharcha aur income ka hisab - family ke saath sync hota hai.">
 <meta name="theme-color" content="#0f9d6e">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Hisab Kitab">
@@ -16,20 +17,57 @@
 </head>
 <body>
 
-<header class="topbar">
+<section class="gate" id="gate">
+  <div class="gate-card">
+    <img src="icon.svg" alt="" class="gate-icon">
+    <h1>Home Balance Sheet</h1>
+    <p class="muted">Mera Hisab Kitab</p>
+
+    <div id="gateLoading"><p class="muted">Thoda ruko...</p></div>
+
+    <div id="gateLogin" class="hidden">
+      <p>Aap aur family dono apne phone se entry daal sakoge aur same hisab dekhoge.</p>
+      <button class="btn primary full" id="loginBtn">Google se login karo</button>
+      <p class="error" id="loginError" hidden></p>
+    </div>
+
+    <div id="gateFamily" class="hidden">
+      <p id="gateHello"></p>
+      <button class="btn primary full" id="createFamilyBtn">🏠 Naya Family banao</button>
+      <p class="muted">Pehle se family bani hai? Family code daalo:</p>
+      <input type="text" id="joinCodeInput" class="code-input" placeholder="ABC123" maxlength="8" autocapitalize="characters" autocomplete="off">
+      <button class="btn full" id="joinFamilyBtn">Family mein judo</button>
+      <p class="error" id="familyError" hidden></p>
+      <button class="link" id="gateLogout">Logout</button>
+    </div>
+
+    <div id="gateError" class="hidden">
+      <p class="error" id="gateErrorText"></p>
+      <button class="btn primary full" id="gateRetry">Dobara try karo</button>
+      <button class="link" id="gateLogout2">Logout</button>
+    </div>
+  </div>
+</section>
+
+<header class="topbar hidden" id="topbar">
   <div class="brand">
     <img src="icon.svg" alt="" class="brand-icon">
     <div>
       <h1>Home Balance Sheet</h1>
-      <p class="sub">Mera Hisab Kitab</p>
+      <p class="sub" id="subLine">Mera Hisab Kitab</p>
     </div>
   </div>
+  <div class="top-actions">
+  <button class="icon-btn hidden" id="familyBtn" aria-label="Family" title="Family">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+  </button>
   <button class="icon-btn" id="backupBtn" aria-label="Backup" title="Backup">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
   </button>
+  </div>
 </header>
 
-<main>
+<main class="hidden" id="mainWrap">
   <!-- Month selector -->
   <section class="month-nav" aria-label="Mahina chuno">
     <button class="icon-btn" id="prevMonth" aria-label="Pichhla mahina">‹</button>
@@ -108,7 +146,7 @@
     <p class="hint">Kisi bhi entry pe tap karke edit ya delete kar sakte ho.</p>
   </section>
 
-  <footer class="footer">
+  <footer class="footer" id="footerText">
     Data sirf aapke phone/browser mein save hota hai. Browser ka data clear karoge toh entries mit jayengi,
     isliye time-time pe <button class="link" id="backupLink">Backup</button> le lo.
   </footer>
@@ -181,10 +219,11 @@
       <h2 id="backupTitle">Backup</h2>
       <button class="icon-btn" id="closeBackup" aria-label="Band karo">✕</button>
     </div>
-    <div class="warn">⚠️ Dhyaan do: agar browser/phone ka data clear hua, toh saari entries mit jayengi. Isliye kabhi-kabhi backup download karke rakho (Drive ya WhatsApp pe bhej do).</div>
+    <div class="warn" id="backupWarn">⚠️ Dhyaan do: agar browser/phone ka data clear hua, toh saari entries mit jayengi. Isliye kabhi-kabhi backup download karke rakho (Drive ya WhatsApp pe bhej do).</div>
     <p class="muted" id="backupStats"></p>
     <button class="btn full" id="exportJsonBtn">📥 JSON backup download karo</button>
     <button class="btn full" id="exportCsvBtn">📄 CSV (Excel) download karo</button>
+    <button class="btn full hidden" id="uploadLegacyBtn">☁️ Purani entries upload karo</button>
     <hr>
     <p class="muted">Purana backup wapas laana hai? JSON file chuno:</p>
     <button class="btn full" id="importBtn">📤 JSON se Import karo</button>
@@ -207,8 +246,45 @@
   </div>
 </div>
 
+<!-- Family sheet -->
+<div class="overlay" id="familyOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="familyTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 id="familyTitle">Family</h2>
+      <button class="icon-btn" id="closeFamily" aria-label="Band karo">✕</button>
+    </div>
+    <p class="muted small" id="familySyncStatus"></p>
+    <p class="label">Family code (dusre ko yeh code do)</p>
+    <div class="code-box"><span id="familyCode">------</span></div>
+    <div class="row2 gap">
+      <button class="btn" id="copyCodeBtn">📋 Copy</button>
+      <button class="btn" id="shareCodeBtn">💬 WhatsApp pe bhejo</button>
+    </div>
+    <p class="muted small hidden" id="waitHint">Abhi sirf aap ho. Bhabhi ko yeh code bhejo, woh login karke "Family mein judo" mein daal dengi.</p>
+    <p class="label" style="margin-top:14px">Family ke members</p>
+    <ul class="members" id="memberList"></ul>
+    <p class="muted small">Aap login ho: <span id="familyUser"></span></p>
+    <button class="btn full" id="familyLogout">Logout</button>
+    <button class="btn full danger-outline" id="leaveFamilyBtn">Family chhodo</button>
+  </div>
+</div>
+
+<!-- Upload old local entries -->
+<div class="overlay center" id="uploadOverlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true">
+    <h3>Purani entries upload karein?</h3>
+    <p class="muted" id="uploadInfo"></p>
+    <div class="stack">
+      <button type="button" class="btn primary" id="uploadYes">Haan, upload karo</button>
+      <button type="button" class="btn" id="uploadNo">Abhi nahi</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="firebase-bundle.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

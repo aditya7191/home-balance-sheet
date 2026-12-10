@@ -179,3 +179,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 body.no-scroll{overflow:hidden}
+
+/* ---- family / cloud ---- */
+.top-actions{display:flex;align-items:center}
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+.gate-card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:26px 22px;width:100%;max-width:400px;text-align:center}
+.gate-card h1{font-size:22px;margin:10px 0 2px}
+.gate-icon{width:64px;height:64px;border-radius:16px}
+.gate-card .error{margin:8px 0}
+.code-input{width:100%;text-align:center;letter-spacing:4px;font-size:22px;font-weight:700;text-transform:uppercase;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.code-box{background:var(--green-soft);border:1px dashed var(--green);border-radius:14px;text-align:center;font-size:32px;font-weight:800;letter-spacing:6px;color:var(--green-dark);padding:14px;margin:6px 0 10px}
+.row2.gap{gap:10px}
+.members{list-style:none;margin:6px 0 10px;padding:0}
+.members li{padding:8px 0;border-bottom:1px dashed var(--line)}
+.entry .by{display:block;font-size:12px;color:var(--blue);margin-top:1px}
+.small{font-size:12.5px}

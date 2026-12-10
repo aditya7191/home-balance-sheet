@@ -1,12 +1,4 @@
-# Home Balance Sheet - Mera Hisab Kitab
+# Home Balance Sheet
 
-Roz ka kharcha aur income ka hisab rakhne ki simple website.
-
-- Kharcha / Income jodo, edit karo, delete karo
-- Aaj ka hisab, mahine ka income / kharcha / bachat, kul balance
-- Category-wise kharcha (donut) aur roz ka kharcha (bar) chart
-- Date-wise entries, search aur filter
-- Backup: JSON / CSV download, JSON import
-- Phone ki Home screen pe add ho sakti hai (offline bhi chalti hai)
-
-Data sirf aapke phone/browser ke localStorage mein save hota hai. Koi server ya login nahi.
+Family kharcha/income tracker (PWA, Hinglish). Google login, shared family data via Firebase Firestore (real-time, offline-capable).
+Live: https://aditya7191.github.io/home-balance-sheet/ - see `firebase/` for backend rules and build notes.
